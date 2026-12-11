@@ -1,0 +1,33 @@
+
+name: CloudOps Pro CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test-and-build:
+    name: Test and Build Docker Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Check Node.js Application
+        run: node --check app/server.js
+
+      - name: Verify package.json
+        run: npm pkg get scripts.start --prefix app
+
+      - name: Build Docker Image
+        run: docker build -t cloudops-pro:ci .
